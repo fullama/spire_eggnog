@@ -1,0 +1,7 @@
+{
+  "inputParameters":    ["input"],
+  "outputParameters":   ["outdir"],
+  "exampleParameters":  { "input": "s3://workflow-exampledata/eggnog-mapper-v7/samplesheet.csv" },
+  "dois":               ["10.1093/molbev/msab293", "10.1093/nar/gkac1022", "10.1038/s41592-021-01101-x"],
+  "resourceParameters": ["eggnog_data_dir", "eggnog_precompute_dir"]
+}

@@ -1,0 +1,49 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema",
+    "title": "eggnog-mapper-v7 nextflow schema",
+    "description": "eggNOG-mapper 3.0.0-beta6 / eggNOG 7.0.0 annotation of protein sequences, fixed to the SPIRE configuration (DIAMOND search, default annotation options, precomputed seed annotations); no emapper options are exposed",
+    "definitions": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "required": ["input", "outdir"],
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.csv$",
+                    "schema": "assets/schema_input.json",
+                    "description": "Samplesheet CSV with columns sample,proteins."
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Directory the results are published to."
+                }
+            }
+        },
+        "resources": {
+            "title": "Resources",
+            "type": "object",
+            "required": ["eggnog_data_dir", "eggnog_precompute_dir"],
+            "properties": {
+                "eggnog_data_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "eggNOG 7.0.0 data directory (eggnog.db, eggnog_proteins.dmnd, ...).",
+                    "hidden": true
+                },
+                "eggnog_precompute_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Directory of chunk_*.annotations.gz, the per-seed annotation of every eggNOG 7.0.0 protein.",
+                    "hidden": true
+                }
+            }
+        }
+    },
+    "allOf": [
+        { "$ref": "#/definitions/input_output_options" },
+        { "$ref": "#/definitions/resources" }
+    ]
+}
