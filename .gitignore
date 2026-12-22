@@ -3,3 +3,4 @@ work/
 results/
 runs/
 __pycache__/
+.remember/
