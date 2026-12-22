@@ -25,61 +25,52 @@ the proteins.
 
 No emapper options are exposed. For other options, run emapper directly.
 
-The search output (`seed_orthologs`, `hits`) is identical to SPIRE's. For
-about 0.05% of genes, the seed's annotation is a low-confidence consensus tie
+Samples can be searched in batches. DIAMOND may then report a different, equally
+scored best hit than a per-sample run would (about 0.9% of genes in one 13-sample
+test). Tied hits always resolve to the lowest eggNOG protein id, whereas emapper
+takes the first one DIAMOND lists, as in SPIRE's earlier per-sample runs.
+
+For about 0.05% of genes, the seed's annotation is a low-confidence consensus tie
 that a per-sample emapper run can resolve either way: `Preferred_name` and
-`annotation_confidence` may differ. This workflow always reports the
-precomputed value. SPIRE holds that same value for samples annotated since the
-precompute was introduced. For the earlier samples, which SPIRE annotated with
-per-sample emapper runs, it may hold the other one.
+`annotation_confidence` may differ. This workflow always reports the precomputed
+value.
 
-## Input
-
-A samplesheet CSV with one row per protein FASTA file. The FASTA can be plain or
-gzipped. Rows that share a `sample` are concatenated into a single search.
-
-```csv
-sample,proteins
-sample_a,s3://bucket/sample_a.faa.gz
-sample_b,s3://bucket/sample_b.faa.gz
-```
-
-## Parameters
-
-| Parameter | Required | Description |
-|---|---|---|
-| `--input` | yes | Samplesheet CSV (`sample,proteins`) |
-| `--outdir` | yes | Output directory |
-| `--eggnog_data_dir` | resource | eggNOG 7.0.0 data directory (`eggnog.db`, `eggnog_proteins.dmnd`, `eggnog.taxa.db`, ...) |
-| `--eggnog_precompute_dir` | resource | Directory of `chunk_*.annotations.gz` (119 files, 4.3 GB) |
-
-## Output
-
-```
-<outdir>/<sample>/eggnog_mapper/
-    <sample>.emapper.seed_orthologs.gz
-    <sample>.emapper.hits.gz
-    <sample>.emapper.annotations.gz
-```
-
-The annotations file uses emapper 3.0's 22-column format.
+See [docs/usage.md](docs/usage.md) for the samplesheet and parameters, and
+[docs/output.md](docs/output.md) for the output files.
 
 ## Running
 
 ```bash
 nextflow run main.nf -profile singularity \
-    --input assets/samplesheet.csv --outdir results \
+    --input samplesheet.csv --outdir results \
     --eggnog_data_dir /path/to/eggnog-mapper/3.0.0 \
     --eggnog_precompute_dir /path/to/eggnog-mapper/3.0.0/precomputed_annotations
 ```
 
 The singularity and apptainer profiles pull the official `.sif` from
-`data.cgmlab.org`. No Docker image is published for 3.0.0-beta6, so build one
-locally before using `-profile docker`:
+`data.cgmlab.org`. There is no official Docker image for 3.0.0-beta6, so
+`.github/workflows/docker.yml` builds one from `docker/`.
+
+## Running SPIRE samples on CLOWM
+
+`launcher/launch_eggnog7.py` takes a list of samples, batches them by size, and
+submits them through the CLOWM API. Proteins are read from `s3://genes` and
+results written to `s3://eggnog7` on Aruna. It needs `boto3` and `requests`, and
+`CLOWM_API_TOKEN`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (the Aruna
+keys) in the environment.
 
 ```bash
-docker build -t eggnog-mapper:3.0.0-beta6 docker/
+launcher/launch_eggnog7.py plan runs/study_1827 samples.txt
+launcher/launch_eggnog7.py submit runs/study_1827 config.json
+launcher/launch_eggnog7.py submit runs/study_1827 config.json --yes
 ```
+
+`plan` skips samples that already have outputs. `submit` is a dry run without
+`--yes`; with it, it keeps polling until every run has finished, then resubmits
+samples with missing outputs once. It can be stopped and started again. The
+config names the workflow version and the resource paths: see
+`launcher/config.example.json`, or `launcher/config.dev.example.json` to run a
+commit that is not registered on CLOWM yet.
 
 ## Citation
 

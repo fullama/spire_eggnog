@@ -6,31 +6,41 @@
         "input_output_options": {
             "title": "Input/output options",
             "type": "object",
-            "required": ["input", "outdir"],
+            "required": [
+                "input",
+                "outdir"
+            ],
             "properties": {
                 "input": {
                     "type": "string",
                     "format": "file-path",
                     "pattern": "^\\S+\\.csv$",
                     "schema": "assets/schema_input.json",
-                    "description": "Samplesheet CSV with columns sample,proteins."
+                    "description": "Samplesheet CSV with columns sample,proteins and optionally batch. Samples that share a batch are searched together."
                 },
                 "outdir": {
                     "type": "string",
                     "format": "directory-path",
                     "description": "Directory the results are published to."
+                },
+                "annotate": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Also write each sample's .emapper.annotations.gz. Without it only the search results are written."
                 }
             }
         },
         "resources": {
             "title": "Resources",
             "type": "object",
-            "required": ["eggnog_data_dir", "eggnog_precompute_dir"],
+            "required": [
+                "eggnog_data_dir"
+            ],
             "properties": {
                 "eggnog_data_dir": {
                     "type": "string",
                     "format": "directory-path",
-                    "description": "eggNOG 7.0.0 data directory (eggnog.db, eggnog_proteins.dmnd, ...).",
+                    "description": "Directory with eggNOG 7.0.0's eggnog_proteins.dmnd.",
                     "hidden": true
                 },
                 "eggnog_precompute_dir": {
@@ -43,7 +53,11 @@
         }
     },
     "allOf": [
-        { "$ref": "#/definitions/input_output_options" },
-        { "$ref": "#/definitions/resources" }
+        {
+            "$ref": "#/definitions/input_output_options"
+        },
+        {
+            "$ref": "#/definitions/resources"
+        }
     ]
 }

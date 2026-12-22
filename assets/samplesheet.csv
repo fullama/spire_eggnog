@@ -1,3 +1,3 @@
-sample,proteins
-sample_a,s3://workflow-exampledata/eggnog-mapper-v7/example_a.faa.gz
-sample_b,s3://workflow-exampledata/eggnog-mapper-v7/example_b.faa.gz
+sample,proteins,batch
+sample_a,s3://workflow-exampledata/eggnog-mapper-v7/example_a.faa.gz,example
+sample_b,s3://workflow-exampledata/eggnog-mapper-v7/example_b.faa.gz,example

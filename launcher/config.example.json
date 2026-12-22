@@ -1,0 +1,8 @@
+{
+  "clowm": "staging",
+  "workflow_version_id": "<40-character commit hash of the registered version>",
+  "parameters": {
+    "eggnog_data_dir": "<cluster path of the eggNOG 7 data resource>",
+    "eggnog_precompute_dir": "<cluster path of the precompute resource>"
+  }
+}

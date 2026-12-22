@@ -4,9 +4,25 @@
     "items": {
         "type": "object",
         "properties": {
-            "sample":   { "type": "string", "pattern": "^\\S+$", "errorMessage": "sample must be non-empty and contain no spaces" },
-            "proteins": { "type": "string", "pattern": "^\\S+\\.(faa|fa|fasta)(\\.gz)?$", "errorMessage": "proteins must be a .faa/.fa/.fasta file, optionally gzipped" }
+            "sample": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "sample must be non-empty and contain no spaces"
+            },
+            "proteins": {
+                "type": "string",
+                "pattern": "^\\S+\\.(faa|fa|fasta)(\\.gz)?$",
+                "errorMessage": "proteins must be a .faa/.fa/.fasta file, optionally gzipped"
+            },
+            "batch": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "batch must contain no spaces"
+            }
         },
-        "required": ["sample", "proteins"]
+        "required": [
+            "sample",
+            "proteins"
+        ]
     }
 }

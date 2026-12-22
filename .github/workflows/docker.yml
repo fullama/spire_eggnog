@@ -1,0 +1,25 @@
+name: docker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ghcr.io/${{ github.repository_owner }}/eggnog-mapper:3.0.0-beta6 docker/
+      - run: |
+          printf '>0\nMKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAQFEVVHSLAKWKRQ\n' > db.faa
+          docker run --rm -v "$PWD:/w" -w /w ghcr.io/${{ github.repository_owner }}/eggnog-mapper:3.0.0-beta6 bash -euc '
+            mkdir data out
+            diamond makedb --in db.faa -d data/eggnog_proteins
+            sed "s/>0/>q1/" db.faa > q.faa
+            emapper.py -i q.faa --itype proteins -m diamond --no_annot --data_dir data --cpu 2 -o t --output_dir out --temp_dir .
+            grep -P "^q1\t0\t" out/t.emapper.seed_orthologs'
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker push ghcr.io/${{ github.repository_owner }}/eggnog-mapper:3.0.0-beta6

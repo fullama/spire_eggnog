@@ -15,16 +15,16 @@ RUN apt-get update -qq \
  && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /opt/diamond \
- && curl -sL https://github.com/bbuchfink/diamond/releases/download/v${DIAMOND_VERSION}/diamond-linux64.tar.gz \
+ && curl -fsSL https://github.com/bbuchfink/diamond/releases/download/v${DIAMOND_VERSION}/diamond-linux64.tar.gz \
     | tar -xz -C /opt/diamond \
- && curl -sL https://github.com/soedinglab/MMseqs2/releases/download/${MMSEQS_VERSION}/mmseqs-linux-avx2.tar.gz \
+ && curl -fsSL https://github.com/soedinglab/MMseqs2/releases/download/${MMSEQS_VERSION}/mmseqs-linux-avx2.tar.gz \
     | tar -xz -C /opt \
  && mkdir -p /opt/prodigal \
- && curl -sL https://github.com/hyattpd/Prodigal/releases/download/v${PRODIGAL_VERSION}/prodigal.linux -o /opt/prodigal/prodigal \
+ && curl -fsSL https://github.com/hyattpd/Prodigal/releases/download/v${PRODIGAL_VERSION}/prodigal.linux -o /opt/prodigal/prodigal \
  && chmod +x /opt/prodigal/prodigal
 
 RUN mkdir -p /tmp/hmmer \
- && curl -sL http://eddylab.org/software/hmmer/hmmer-${HMMER_VERSION}.tar.gz | tar -xz -C /tmp/hmmer --strip-components=1 \
+ && curl -fsSL http://eddylab.org/software/hmmer/hmmer-${HMMER_VERSION}.tar.gz | tar -xz -C /tmp/hmmer --strip-components=1 \
  && cd /tmp/hmmer && ./configure --prefix=/opt/hmmer > /dev/null && make -j"$(nproc)" > /dev/null && make install > /dev/null \
  && rm -rf /tmp/hmmer
 
