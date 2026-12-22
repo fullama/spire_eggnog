@@ -237,7 +237,7 @@ def refresh(clowm, run_dir, state):
     save(run_dir, state)
 
 
-def submit_run(clowm, s3, endpoint_id, run_dir, state, run, config):
+def submit_run(clowm, s3, endpoint_id, run_dir, state, run, config, logs):
     key = f"samplesheets/{run['name']}.csv"
     s3.put_object(Bucket=OUTPUT_BUCKET, Key=key, Body=samplesheet(run).encode(),
                   ContentType="text/csv")
@@ -250,9 +250,10 @@ def submit_run(clowm, s3, endpoint_id, run_dir, state, run, config):
     body = {
         "parameters": parameters,
         "execution_name": run["name"],
-        "logs_s3_path": f"s3://{OUTPUT_BUCKET}/logs/{run['name']}",
         "s3_endpoint_id": endpoint_id,
     }
+    if logs:
+        body["logs_s3_path"] = f"s3://{OUTPUT_BUCKET}/logs/{run['name']}"
     path = "/workflow_executions"
     if "repository_url" in config:
         path += "/arbitrary"
@@ -287,7 +288,7 @@ def cmd_submit(args):
         active = sum(r["status"] in ACTIVE for r in state["runs"])
         for run in state["runs"]:
             if run["status"] == "PLANNED" and active < args.max_runs:
-                submit_run(clowm, s3, endpoint_id, args.run_dir, state, run, config)
+                submit_run(clowm, s3, endpoint_id, args.run_dir, state, run, config, args.logs)
                 active += 1
         if not active:
             samples = {s for r in state["runs"]
@@ -346,6 +347,8 @@ def main():
     p.add_argument("--max-runs", type=int, default=5)
     p.add_argument("--rounds", type=int, default=2, help="Attempts per sample")
     p.add_argument("--poll", type=int, default=300, help="Seconds between polls")
+    p.add_argument("--logs", action="store_true",
+                   help=f"Save CLOWM logs in s3://{OUTPUT_BUCKET}/logs")
     p.add_argument("--yes", action="store_true")
     p.set_defaults(func=cmd_submit)
 
