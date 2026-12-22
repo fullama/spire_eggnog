@@ -112,7 +112,8 @@ class Clowm:
         return found[0]["endpoint_id"]
 
     def find_execution(self, name):
-        for execution in self.get("/workflow_executions", per_page=100):
+        uid = self.get("/users/me")["uid"]
+        for execution in self.get("/workflow_executions", executor_id=uid, per_page=100):
             if execution["execution_name"] == name:
                 return execution["execution_id"]
         return None
