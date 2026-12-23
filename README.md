@@ -26,9 +26,10 @@ the proteins.
 No emapper options are exposed. For other options, run emapper directly.
 
 Samples can be searched in batches. DIAMOND may then report a different, equally
-scored best hit than a per-sample run would (about 0.9% of genes in one 13-sample
-test). Tied hits always resolve to the lowest eggNOG protein id, whereas emapper
-takes the first one DIAMOND lists, as in SPIRE's earlier per-sample runs.
+scored best hit than a per-sample run would (0.5-1.6% of genes per sample in a
+nine-sample test). The tied hits it reports resolve to the lowest eggNOG protein
+id, whereas emapper takes the first one DIAMOND lists, as in SPIRE's earlier
+per-sample runs.
 
 For about 0.05% of genes, the seed's annotation is a low-confidence consensus tie
 that a per-sample emapper run can resolve either way: `Preferred_name` and

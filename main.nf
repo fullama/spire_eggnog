@@ -6,7 +6,7 @@ process EMAPPER_SEARCH {
     tag "${batch}"
 
     memory { (96.GB + 8.GB * Math.ceil([proteins].flatten().sum { it.size() } / 1e9)) * task.attempt }
-    time   { (180 + 0.15 * [proteins].flatten().sum { it.size() } / 1e6).min * task.attempt }
+    time   { (360 + 0.3 * [proteins].flatten().sum { it.size() } / 1e6).min * task.attempt }
 
     input:
     tuple val(batch), val(samples), path(proteins, stageAs: 'proteins/?/*')

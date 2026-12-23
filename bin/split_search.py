@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Split a batch's DIAMOND hits into per-sample hits and seed_orthologs files.
 
-Hits tied for best resolve to the lowest eggNOG protein id, so a seed does not
-depend on which samples were searched together.
+Reported hits tied for best resolve to the lowest eggNOG protein id.
 """
 import argparse
 import gzip
